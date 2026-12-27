@@ -159,6 +159,11 @@ defmodule TeslaMateWeb.CarLive.Summary do
   defp cancel_timer(nil), do: :ok
   defp cancel_timer(ref) when is_reference(ref), do: Process.cancel_timer(ref)
 
+  # A car without a stored state has no start time yet while TeslaMate checks
+  # whether it is really online. The age of its values is then unknown.
+  defp recent?(nil), do: false
+  defp recent?(since), do: DateTime.diff(DateTime.utc_now(), since, :minute) < 30
+
   defp humanize_duration(nil), do: nil
 
   defp humanize_duration(date) do

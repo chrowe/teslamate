@@ -352,6 +352,33 @@ defmodule TeslaMateWeb.CarLive.SummaryTest do
     end
   end
 
+  describe "start time" do
+    @tag :signed_in
+    @tag :capture_log
+    test "shows a new car that has no start time yet", %{conn: conn} do
+      car = car_fixture(%{use_streaming_api: true})
+
+      # Online without vehicle data: the car waits as offline until the stream
+      # confirms that it is really online, and has no stored state yet.
+      :ok = start_vehicles([{:ok, %TeslaApi.Vehicle{state: "online", display_name: "FooCar"}}])
+
+      TestHelper.eventually(
+        fn ->
+          assert %{state: :offline, since: nil} = TeslaMate.Vehicles.summary(car.id)
+        end,
+        delay: 5
+      )
+
+      assert {:ok, parent_view, _html} =
+               conn
+               |> put_connect_params(%{"baseUrl" => "http://localhost"})
+               |> live("/")
+
+      [view] = live_children(parent_view)
+      assert view |> render() |> table_row("Status", "offline")
+    end
+  end
+
   describe "map" do
     @tag :signed_in
     test "shows fullscreen button", %{conn: conn} do
