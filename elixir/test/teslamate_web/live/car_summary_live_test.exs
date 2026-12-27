@@ -358,8 +358,6 @@ defmodule TeslaMateWeb.CarLive.SummaryTest do
     test "shows a new car that has no start time yet", %{conn: conn} do
       car = car_fixture(%{use_streaming_api: true})
 
-      # Online without vehicle data: the car waits as offline until the stream
-      # confirms that it is really online, and has no stored state yet.
       :ok = start_vehicles([{:ok, %TeslaApi.Vehicle{state: "online", display_name: "FooCar"}}])
 
       TestHelper.eventually(
