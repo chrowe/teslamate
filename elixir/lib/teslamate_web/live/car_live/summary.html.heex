@@ -441,7 +441,7 @@
               </td>
             </tr>
           <% end %>
-          <%= if @summary.state not in [:asleep, :offline, :suspended] or recent?(@summary.since) do %>
+          <%= if @summary.state not in [:asleep, :offline, :suspended] or recent_change?(@summary.since) do %>
             <%= unless is_nil(@summary.outside_temp) do %>
               <tr>
                 <td class="has-text-weight-medium">{gettext("Outside Temperature")}</td>
